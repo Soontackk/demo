@@ -1,1 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Химчистка №1: заявка онлайн</title>
+<style>
+:root{--bg:#f7f8f5;--card:#fff;--ink:#1a2118;--mute:#5d665a;--line:#dde3d8;--chip:#eaf0e6;--warn:#fff4d6;--warnink:#6b4e00;--green:#1f7a3d;--red:#c8312f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1510;--card:#18201a;--ink:#eaf2e8;--mute:#9bab97;--line:#2b382d;--chip:#223024;--warn:#3a2f10;--warnink:#f2d58a;--green:#4fbf73;--red:#ff6b68;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1510;--card:#18201a;--ink:#eaf2e8;--mute:#9bab97;--line:#2b382d;--chip:#223024;--warn:#3a2f10;--warnink:#f2d58a;--green:#4fbf73;--red:#ff6b68;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px;color:var(--green)}
+.sub{color:var(--mute);margin:0 0 14px}
+.demo{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font:700 18px/1.2 Georgia,serif;margin:0 0 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{display:block;font-weight:600}.row small{color:var(--mute)}
+.ctr{display:flex;align-items:center;gap:10px}
+.ctr button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:20px;cursor:pointer}
+.ctr span{min-width:24px;text-align:center;font-weight:700}
+.br{display:flex;gap:8px;flex-wrap:wrap}
+.br button{flex:1;min-width:150px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;cursor:pointer}
+.br button small{display:block;color:var(--mute)}
+.br button[aria-pressed="true"]{border:2px solid var(--green);padding:9px 11px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total strong{font:700 26px Georgia,serif;color:var(--red)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.send{display:block;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:15px;border-radius:12px;margin-top:14px}
+.send[aria-disabled="true"]{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Химчистка №1</h1>
+<p class="sub">Профессионально и в короткие сроки. Рассчитайте стоимость и отправьте заявку в WhatsApp.</p>
+<div class="demo" id="demo">Демо-версия. Цены условные, настоящие подставим из вашего прайса.</div>
+
+<section class="card"><h2>Что сдаёте</h2><div id="list"></div></section>
+
+<section class="card"><h2>Куда принесёте</h2><div class="br" id="br"></div></section>
+
+<section class="card">
+<h2>Ваши данные</h2>
+<label for="name">Имя</label><input id="name" autocomplete="name">
+<label for="cmt">Комментарий (пятна, повреждения, когда удобно)</label><textarea id="cmt" rows="2"></textarea>
+</section>
+
+<section class="card">
+<div class="total"><span>Ориентировочно</span><strong id="sum">0 ₸</strong></div>
+<p class="note">Точную цену администратор подтвердит после осмотра вещей.</p>
+<a id="send" class="send" aria-disabled="true" href="#" target="_blank" rel="noopener">Отправить заявку в WhatsApp</a>
+<p class="note">Откроется чат с готовым текстом. Фото вещей можно приложить там же.</p>
+</section>
+</main>
+<script>
+/* ===== НАСТРОЙКИ: меняется только этот блок ===== */
+var CFG={
+ demo:true,
+ wa:"77054623849",
+ branches:[
+  {n:"Костанай",a:"ул. Каирбекова, 16"},
+  {n:"Рудный",a:"ЦУМ, бутик 107"}
+ ],
+ items:[
+  {n:"Куртка, пуховик",h:"верхняя одежда",p:5000},
+  {n:"Пальто, плащ",h:"верхняя одежда",p:5500},
+  {n:"Костюм (пиджак и брюки)",h:"деловая одежда",p:5000},
+  {n:"Пиджак",h:"за штуку",p:3000},
+  {n:"Брюки, юбка",h:"за штуку",p:2000},
+  {n:"Платье",h:"за штуку",p:3500},
+  {n:"Рубашка, блузка",h:"за штуку",p:1500},
+  {n:"Свитер, джемпер",h:"за штуку",p:2000}
+ ]
+};
+/* ===== дальше ничего менять не нужно ===== */
+var T=function(id){return document.getElementById(id)};
+var qty=CFG.items.map(function(){return 0}),br=0;
+T("demo").hidden=!CFG.demo;
+var fmt=function(n){return Math.round(n).toLocaleString("ru-RU")+" ₸"};
+CFG.items.forEach(function(it,i){
+ var r=document.createElement("div");r.className="row";
+ r.innerHTML='<div><b></b><small></small></div><div class="ctr"><button type="button" data-d="-1">−</button><span>0</span><button type="button" data-d="1">+</button></div>';
+ r.querySelector("b").textContent=it.n;
+ r.querySelector("small").textContent=it.h+" · "+fmt(it.p);
+ var bs=r.querySelectorAll("button");
+ bs[0].setAttribute("aria-label","Меньше: "+it.n);bs[1].setAttribute("aria-label","Больше: "+it.n);
+ bs.forEach(function(b){b.onclick=function(){qty[i]=Math.max(0,qty[i]+Number(b.dataset.d));r.querySelector("span").textContent=qty[i];upd()}});
+ T("list").appendChild(r);
+});
+CFG.branches.forEach(function(b,i){
+ var x=document.createElement("button");x.type="button";
+ x.innerHTML="<b></b><small></small>";
+ x.querySelector("b").textContent=b.n;x.querySelector("small").textContent=b.a;
+ x.setAttribute("aria-pressed",i===0?"true":"false");
+ x.onclick=function(){br=i;document.querySelectorAll("#br button").forEach(function(y,j){y.setAttribute("aria-pressed",j===i?"true":"false")});upd()};
+ T("br").appendChild(x);
+});
+["name","cmt"].forEach(function(i){T(i).addEventListener("input",upd)});
+function upd(){
+ var sum=0,lines=[];
+ CFG.items.forEach(function(it,i){if(qty[i]){sum+=qty[i]*it.p;lines.push("• "+it.n+": "+qty[i])}});
+ T("sum").textContent=fmt(sum);
+ var b=CFG.branches[br];
+ var msg="Здравствуйте! Заявка с сайта.\n"+lines.join("\n")+"\nПринесу в: "+b.n+", "+b.a+"\nОриентировочно: "+fmt(sum)+"\nИмя: "+T("name").value+(T("cmt").value?"\nКомментарий: "+T("cmt").value:"");
+ var a=T("send");a.href="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(msg);
+ a.setAttribute("aria-disabled",lines.length?"false":"true");
+}
+upd();
+</script>
+</body>
+</html>
 
