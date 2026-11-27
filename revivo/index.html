@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>REVIVO: заявка онлайн</title>
+<style>
+:root{--bg:#f5f5f4;--card:#fff;--ink:#1c1c1c;--mute:#666;--line:#e1e1de;--chip:#ededeb;--warn:#fff4d6;--warnink:#6b4e00;--accent:#1c1c1c;--onacc:#fff;--hot:#d9480f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1c1c1c;--ink:#f2f2f0;--mute:#a0a09b;--line:#303030;--chip:#2a2a2a;--warn:#3a2f10;--warnink:#f2d58a;--accent:#f2f2f0;--onacc:#121212;--hot:#ff8a57;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--card:#1c1c1c;--ink:#f2f2f0;--mute:#a0a09b;--line:#303030;--chip:#2a2a2a;--warn:#3a2f10;--warnink:#f2d58a;--accent:#f2f2f0;--onacc:#121212;--hot:#ff8a57;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 30px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.06em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.demo{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font:700 18px/1.2 Georgia,serif;margin:0 0 4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row.first{border-top:0}
+.row b{display:block;font-weight:600}.row small{color:var(--mute)}
+.ctr{display:flex;align-items:center;gap:10px}
+.ctr button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:20px;cursor:pointer}
+.ctr span{min-width:24px;text-align:center;font-weight:700}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total strong{font:700 26px Georgia,serif;color:var(--hot)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.send{display:block;text-align:center;background:var(--accent);color:var(--onacc);text-decoration:none;font-weight:700;padding:15px;border-radius:12px;margin-top:14px}
+.send[aria-disabled="true"]{opacity:.4;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+<h1>REVIVO</h1>
+<p class="sub">Чистка, ремонт и реставрация обуви. Выберите услуги, отправьте заявку и приложите фото в чате.</p>
+<div class="demo" id="demo"></div>
+<div id="cats"></div>
+
+<section class="card">
+<h2>Ваши данные</h2>
+<label for="name">Имя</label><input id="name" autocomplete="name">
+<label for="cmt">Комментарий (бренд, материал, что нужно исправить)</label><textarea id="cmt" rows="2"></textarea>
+</section>
+
+<section class="card">
+<div class="total"><span id="tl">Ориентировочно</span><strong id="sum">0 ₸</strong></div>
+<p class="note">Цены «от» уточнит мастер по фото. Ремонт, покраска и проклейка делаются после чистки.</p>
+<a id="send" class="send" aria-disabled="true" href="#" target="_blank" rel="noopener">Отправить заявку в WhatsApp</a>
+<p class="note">Откроется чат с готовым текстом. Приложите фото обуви, и мастер назовёт точную цену.</p>
+<p class="note" id="addr"></p>
+</section>
+</main>
+<script>
+/* ===== НАСТРОЙКИ: меняется только этот блок ===== */
+var CFG={
+ demo:true,
+ demoText:"Демо-версия. Цены взяты из вашего прайса в Instagram, перед запуском сверим их с актуальными.",
+ wa:"77751984605",
+ address:"Тауелсыздык, 113. Ежедневно с 10:00 до 20:00",
+ cats:[
+ {t:"Комплексная чистка обуви",s:"Одна пара за один заказ: выберите подходящий уровень.",items:[
+  {n:"Express",h:"освежить обувь за 24 часа",p:5000},
+  {n:"Standard",h:"ткань, стелька, сетка",p:8000},
+  {n:"Standard Plus",h:"кожа, замша, нубук, комбинированные",p:9000},
+  {n:"Premium",h:"брендовая, зимняя и демисезонная",p:11000},
+  {n:"Выше колена",h:"сапоги и ботфорты",p:12500},
+  {n:"Детская обувь",h:"до 34 размера",p:4000},
+  {n:"Ускоренная чистка",h:"срок 1–3 дня, доплата за пару",p:5000,plus:1}]},
+ {t:"Другие услуги",s:"",items:[
+  {n:"Устранение запаха",h:"",p:3000},
+  {n:"Растяжка обуви",h:"",p:3000},
+  {n:"Отбеливание подошвы",h:"",p:4000,from:1},
+  {n:"Чистка сумки из кожи",h:"",p:8000,from:1},
+  {n:"Чистка сумки из текстиля",h:"",p:9500,from:1},
+  {n:"Чистка сумки из комбинированных материалов",h:"",p:10000,from:1},
+  {n:"Чистка сумки из замши или нубука",h:"",p:11000,from:1}]},
+ {t:"Проклейка",s:"Перед ремонтом обязательна чистка.",items:[
+  {n:"Проклейка точки",h:"",p:2000},
+  {n:"Проклейка элемента",h:"",p:3000,from:1},
+  {n:"Проклейка с латкой",h:"",p:6000,from:1},
+  {n:"Полная проклейка",h:"",p:7000,from:1}]},
+ {t:"Прошивка",s:"",items:[
+  {n:"Прошивка точки",h:"",p:3000,from:1},
+  {n:"Прошивка элемента",h:"",p:4000,from:1},
+  {n:"Прошивка с латкой",h:"",p:7500,from:1},
+  {n:"Полная прошивка",h:"",p:7000,from:1}]},
+ {t:"Покраска и реставрация",s:"",items:[
+  {n:"Покраска точки",h:"",p:2000,from:1},
+  {n:"Покраска подошвы",h:"",p:8000,from:1},
+  {n:"Полная покраска",h:"",p:12000,from:1},
+  {n:"Перекраска в другой цвет",h:"",p:15000,from:1},
+  {n:"Полная покраска с реставрацией",h:"",p:20000,from:1},
+  {n:"Реставрация царапин",h:"",p:3000,from:1},
+  {n:"Реставрация кантов",h:"",p:12000,from:1},
+  {n:"Ремонт задников",h:"",p:9000,from:1}]}
+ ]
+};
+/* ===== дальше ничего менять не нужно ===== */
+var T=function(id){return document.getElementById(id)};
+var fmt=function(n){return Math.round(n).toLocaleString("ru-RU")+" ₸"};
+var all=[];
+T("demo").hidden=!CFG.demo;T("demo").textContent=CFG.demoText;
+T("addr").textContent=CFG.address?"Адрес: "+CFG.address:"";
+CFG.cats.forEach(function(c){
+ var sec=document.createElement("section");sec.className="card";
+ var h=document.createElement("h2");h.textContent=c.t;sec.appendChild(h);
+ if(c.s){var p=document.createElement("p");p.className="hint";p.textContent=c.s;sec.appendChild(p)}
+ c.items.forEach(function(it,k){
+  it.q=0;all.push(it);
+  var r=document.createElement("div");r.className="row"+(k===0?" first":"");
+  r.innerHTML='<div><b></b><small></small></div><div class="ctr"><button type="button" data-d="-1">−</button><span>0</span><button type="button" data-d="1">+</button></div>';
+  r.querySelector("b").textContent=it.n;
+  r.querySelector("small").textContent=(it.h?it.h+" · ":"")+(it.plus?"+":it.from?"от ":"")+fmt(it.p);
+  var bs=r.querySelectorAll("button");
+  bs[0].setAttribute("aria-label","Меньше: "+it.n);bs[1].setAttribute("aria-label","Больше: "+it.n);
+  bs.forEach(function(b){b.onclick=function(){it.q=Math.max(0,it.q+Number(b.dataset.d));r.querySelector("span").textContent=it.q;upd()}});
+  sec.appendChild(r);
+ });
+ T("cats").appendChild(sec);
+});
+["name","cmt"].forEach(function(i){T(i).addEventListener("input",upd)});
+function upd(){
+ var sum=0,from=false,lines=[];
+ all.forEach(function(it){if(it.q){sum+=it.q*it.p;if(it.from)from=true;lines.push("• "+it.n+": "+it.q)}});
+ T("sum").textContent=(from?"от ":"")+fmt(sum);
+ var msg="Здравствуйте! Заявка с сайта.\n"+lines.join("\n")+"\nОриентировочно: "+(from?"от ":"")+fmt(sum)+"\nИмя: "+T("name").value+(T("cmt").value?"\nКомментарий: "+T("cmt").value:"")+"\nФото обуви отправлю ниже.";
+ var a=T("send");a.href="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(msg);
+ a.setAttribute("aria-disabled",lines.length?"false":"true");
+}
+upd();
+</script>
+</body>
+</html>
 
